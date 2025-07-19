@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion de Playlists de Séries TV</title>
+    <script src="https://cdn.jsdelivr.net/npm/riot@9/riot+compiler.min.js"></script>
+</head>
+<body>
+    <h1>Mes Playlists de Séries</h1>
+    
+    <div id="app">
+        <search-box></search-box>
+        <genre-filter></genre-filter>
+        <tvshow-list></tvshow-list>
+        <playlist-editor></playlist-editor>
+    </div>
+
+    <!-- Import des tags Riot -->
+    <script src="tags/search-box.tag" type="riot"></script>
+    <script src="tags/genre-filter.tag" type="riot"></script>
+    <script src="tags/tvshow-list.tag" type="riot"></script>
+    <script src="tags/playlist-editor.tag" type="riot"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
