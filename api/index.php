@@ -1,6 +1,6 @@
 <?php
 // On charge les dépendances
-require 'flight/Flight.php';
+require 'core-master/flight/Flight.php';
 require 'model.php';
 
 // --- Middleware pour les en-têtes CORS ---

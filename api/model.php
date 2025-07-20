@@ -35,17 +35,25 @@ function getPosterById($id) {
 }
 
 /**
- * Récupère la liste de toutes les séries TV.
+ * Récupère la liste de toutes les séries TV, genres inclus.
  * @param string $baseUrl L'URL de base pour construire les URLs des posters.
  * @return array La liste des séries.
  */
 function getAllTvShows($baseUrl) {
     $db = get_db_connection();
     $query = $db->query("
-        SELECT id, name, overview, posterId,
-               CONCAT('$baseUrl', '/posters/', posterId) as poster_url
-        FROM tvshow
-        ORDER BY name
+        SELECT 
+            t.id, 
+            t.name, 
+            t.overview, 
+            t.posterId,
+            CONCAT('$baseUrl', '/posters/', t.posterId) as poster_url,
+            GROUP_CONCAT(g.name SEPARATOR ', ') as genres
+        FROM tvshow t
+        LEFT JOIN tvshow_genre tg ON t.id = tg.tvShowId
+        LEFT JOIN genre g ON tg.genreId = g.id
+        GROUP BY t.id
+        ORDER BY t.name
     ");
     return $query->fetchAll();
 }

@@ -2,25 +2,20 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Gestion de Playlists de Séries TV</title>
-    <script src="https://cdn.jsdelivr.net/npm/riot@9/riot+compiler.min.js"></script>
+    <title>Mon App de Séries - Version Finale</title>
+    <!-- On charge la bibliothèque Riot -->
+    <script src="https://unpkg.com/riot@9/riot+compiler.min.js"></script>
 </head>
 <body>
-    <h1>Mes Playlists de Séries</h1>
-    
-    <div id="app">
-        <search-box></search-box>
-        <genre-filter></genre-filter>
-        <tvshow-list></tvshow-list>
-        <playlist-editor></playlist-editor>
-    </div>
+    <!-- La balise de notre composant -->
+    <app-principale></app-principale>
 
-    <!-- Import des tags Riot -->
-    <script src="tags/search-box.tag" type="riot"></script>
-    <script src="tags/genre-filter.tag" type="riot"></script>
-    <script src="tags/tvshow-list.tag" type="riot"></script>
-    <script src="tags/playlist-editor.tag" type="riot"></script>
-    
+    <!-- On DÉCLARE notre composant externe. -->
+    <!-- Le type "riot" et l'attribut "src" disent au compilateur : -->
+    <!-- "Va chercher ce fichier et prépare-le". -->
+    <script type="riot" src="tags/app-principale.riot"></script>
+
+    <!-- On charge notre script de lancement APRÈS avoir déclaré le composant -->
     <script src="app.js"></script>
 </body>
 </html>

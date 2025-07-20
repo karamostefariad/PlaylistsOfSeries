@@ -1,0 +1,28 @@
+<!-- Dans public/tags/app-principale.riot -->
+<app-principale>
+  <h1>Liste des séries</h1>
+  <p if={!state.series.length}>Chargement des données depuis l'API...</p>
+  
+  <ul>
+    <li each={ serie in state.series }>
+      <img src={'http://localhost/SAE44_2025/api' + serie.poster_url} width="60" style="vertical-align: middle; margin-right: 10px; border-radius: 4px;">
+      <strong>{ serie.name }</strong>
+    </li>
+  </ul>
+
+  <script>
+    export default {
+      state: {
+        series: []
+      },
+      onMounted() {
+        fetch('http://localhost/SAE44_2025/api/tvshows')
+          .then(res => res.json())
+          .then(data => {
+            this.update({ series: data });
+          })
+          .catch(err => console.error("Erreur de fetch:", err));
+      }
+    }
+  </script>
+</app-principale>
