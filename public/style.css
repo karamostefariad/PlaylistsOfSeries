@@ -1,0 +1,9 @@
+body { font-family: sans-serif; background-color: #f4f7f9; }
+app-container { display: block; max-width: 1200px; margin: 20px auto; }
+.search-controls { text-align: center; margin-bottom: 20px; }
+.search-controls input { padding: 8px; font-size: 1em; width: 300px; }
+.search-controls button { padding: 8px 15px; font-size: 1em; }
+.series-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.tv-card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+.tv-card img { width: 100%; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+.tv-card h3 { font-size: 1em; padding: 10px; margin: 0; }

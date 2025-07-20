@@ -2,20 +2,15 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Mon App de Séries - Version Finale</title>
-    <!-- On charge la bibliothèque Riot -->
+    <title>Mon App de Séries</title>
     <script src="https://unpkg.com/riot@9/riot+compiler.min.js"></script>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- La balise de notre composant -->
-    <app-principale></app-principale>
+    <!-- On n'appelle que notre unique composant -->
+    <app-container></app-container>
 
-    <!-- On DÉCLARE notre composant externe. -->
-    <!-- Le type "riot" et l'attribut "src" disent au compilateur : -->
-    <!-- "Va chercher ce fichier et prépare-le". -->
-    <script type="riot" src="tags/app-principale.riot"></script>
-
-    <!-- On charge notre script de lancement APRÈS avoir déclaré le composant -->
+    <script type="riot" src="tags/app-container.riot"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+<!-- Dans public/tags/app-container.riot -->
+<app-container>
+  <div class="search-controls">
+    <!-- 
+      LA MODIFICATION EST ICI :
+      On remplace l'attribut "ref" par un "id" standard.
+      C'est plus simple et plus fiable.
+    -->
+    <input id="searchInput" type="text" placeholder="Rechercher..." onkeyup={handleKeyUp}>
+    <button onclick={search}>Rechercher</button>
+  </div>
+
+  <p if={state.loading}>Chargement des séries...</p>
+
+  <div class="series-grid" if={!state.loading}>
+    <div each={ serie in state.shows } class="tv-card">
+      <img src={'http://localhost/SAE44_2025/api' + serie.poster_url} alt="Affiche">
+      <h3>{ serie.name }</h3>
+    </div>
+  </div>
+
+  <script>
+    export default {
+      state: {
+        shows: [],
+        loading: true
+      },
+      onMounted() {
+        this.fetchAllShows();
+      },
+      
+      search() {
+        // LA CORRECTION FINALE EST ICI :
+        // On utilise this.root.querySelector() pour trouver l'input par son id.
+        // C'est la méthode la plus sûre.
+        const query = this.root.querySelector('#searchInput').value;
+        
+        this.update({ loading: true });
+        if (query) {
+          this.fetchSearchedShows(query);
+        } else {
+          this.fetchAllShows();
+        }
+      },
+
+      handleKeyUp(e) {
+        if (e.key === 'Enter') this.search();
+      },
+
+      fetchAllShows() {
+        fetch('http://localhost/SAE44_2025/api/tvshows')
+          .then(res => res.json())
+          .then(data => this.update({ shows: data, loading: false }));
+      },
+      
+      fetchSearchedShows(query) {
+        fetch(`http://localhost/SAE44_2025/api/tvshows/search/${query}`)
+          .then(res => res.json())
+          .then(data => this.update({ shows: data, loading: false }));
+      }
+    }
+  </script>
+</app-container>
