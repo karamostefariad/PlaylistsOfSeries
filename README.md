@@ -86,7 +86,7 @@ Cette section s'adresse à un développeur souhaitant lancer le projet sur un en
 4.  **Lancer l'Application :**
     -   Ouvrez votre navigateur web et naviguez vers l'URL du dossier `public` de votre projet (ex: `http://localhost/SAE44_2025/public/`).
 
-## 7. Auteur
+## 7. Auteurs
 
 -   Raphaël BEAU
 -   Riad KARA-MOSTEFA
