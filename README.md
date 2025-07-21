@@ -9,9 +9,6 @@ Ce projet est une application web complète de type "Single Page Application" (S
 
 Les playlists créées par les utilisateurs sont stockées localement dans le `localStorage` du navigateur, conformément aux exigences du projet.
 
-*(N'hésitez pas à ajouter une capture d'écran de votre application ici pour une présentation visuelle immédiate)*
-`![Capture d'écran de l'application](screenshot.png)`
-
 ## 2. Fonctionnalités Implémentées
 
 ### Consultation & Recherche
