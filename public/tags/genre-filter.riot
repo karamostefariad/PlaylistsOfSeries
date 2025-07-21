@@ -1,0 +1,29 @@
+<!-- Dans public/tags/genre-filter.riot -->
+<genre-filter>
+  <div class="search-controls">
+    <select onchange={filterByGenre}>
+      <option value="">Filtrer par genre...</option>
+      <option each={genre in state.genres} value={genre.name}>{genre.name}</option>
+    </select>
+  </div>
+
+  <script>
+    export default {
+      state: {
+        genres: []
+      },
+      onMounted() {
+        fetch('http://localhost/SAE44_2025/api/genres')
+          .then(res => res.json())
+          .then(data => this.update({ genres: data }));
+
+        window.addEventListener('reset-filters', () => {
+          this.root.querySelector('select').value = '';
+        });
+      },
+      filterByGenre(e) {
+        window.dispatchEvent(new CustomEvent('genre-filtered', { detail: e.target.value }));
+      }
+    }
+  </script>
+</genre-filter>

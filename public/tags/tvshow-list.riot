@@ -1,0 +1,114 @@
+<!-- Dans public/tags/tvshow-list.riot -->
+<tvshow-list>
+
+  <!-- On affiche le spinner si l'état est "loading" -->
+  <div if={state.loading} class="spinner"></div>
+
+  <!-- 
+    VUE N°1 : LA GRILLE
+    LA CORRECTION EST ICI : On rétablit la condition pour cacher la grille
+    quand une série est sélectionnée OU que l'application charge.
+  -->
+  <div class="series-grid" if={!state.selectedShow && !state.loading}>
+    <div each={ serie in state.displayedShows } class="tv-card" onclick={() => selectShow(serie)}>
+      <img src={'http://localhost/SAE44_2025/api' + serie.poster_url} alt="Affiche">
+      <h3>{ serie.name }</h3>
+    </div>
+  </div>
+
+  <!-- 
+    VUE N°2 : LE DÉTAIL D'UNE SÉRIE
+    Cette vue ne s'affiche que si une série est sélectionnée ET que le chargement est terminé.
+  -->
+  <div class="detail-view" if={state.selectedShow && !state.loading}>
+    <button class="back-button" onclick={goBackToList}>← Retour à la liste</button>
+    <h1>{ state.selectedShow.name }</h1>
+    <p>{ state.selectedShow.overview }</p>
+    
+    <h2>Saisons</h2>
+    <div class="seasons-list">
+      <div each={ season in state.seasons }>
+        <div class="season-header { state.openSeasonId === season.id ? 'active' : '' }" onclick={() => toggleSeason(season.id)}>
+          Saison { season.seasonNumber }
+        </div>
+        <ul class="episodes-list { state.openSeasonId === season.id ? 'visible' : '' }">
+          <li each={ episode in season.episodes }>
+            <strong>Épisode { episode.episodeNumber }:</strong> { episode.name }
+            <p if={episode.overview}>{ episode.overview }</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    export default {
+      state: {
+        allShows: [],
+        displayedShows: [],
+        selectedShow: null,
+        seasons: [],
+        openSeasonId: null,
+        loading: true
+      },
+
+      onMounted() {
+        this.fetchAllShows();
+        window.addEventListener('shows-updated', this.handleShowsUpdate.bind(this));
+        window.addEventListener('genre-filtered', this.handleGenreFilter.bind(this));
+        window.addEventListener('reset-filters', () => {
+          this.update({ displayedShows: this.state.allShows });
+        });
+      },
+
+      selectShow(show) {
+        this.update({ selectedShow: show, loading: true });
+        this.fetchSeasonsForShow(show.id);
+      },
+
+      goBackToList() {
+        this.update({ selectedShow: null, seasons: [], openSeasonId: null });
+      },
+
+      toggleSeason(seasonId) {
+        const newOpenId = this.state.openSeasonId === seasonId ? null : seasonId;
+        this.update({ openSeasonId: newOpenId });
+      },
+
+      async fetchSeasonsForShow(showId) {
+        const seasonsResponse = await fetch(`http://localhost/SAE44_2025/api/tvshows/${showId}/seasons`);
+        let seasonsData = await seasonsResponse.json();
+        for (let season of seasonsData) {
+          const episodesResponse = await fetch(`http://localhost/SAE44_2025/api/seasons/${season.id}/episodes`);
+          season.episodes = await episodesResponse.json();
+        }
+        this.update({ seasons: seasonsData, loading: false });
+      },
+
+      fetchAllShows() {
+        this.update({ loading: true });
+        fetch('http://localhost/SAE44_2025/api/tvshows')
+          .then(res => res.json())
+          .then(data => this.update({ allShows: data, displayedShows: data, loading: false }));
+      },
+
+      handleShowsUpdate(e) {
+        if (e.detail.reloadAll) {
+          this.update({ displayedShows: this.state.allShows });
+        } else {
+          this.update({ displayedShows: e.detail.shows });
+        }
+      },
+
+      handleGenreFilter(e) {
+        const selectedGenre = e.detail;
+        if (!selectedGenre) {
+          this.update({ displayedShows: this.state.allShows });
+          return;
+        }
+        const filteredShows = this.state.allShows.filter(show => show.genres && show.genres.includes(selectedGenre));
+        this.update({ displayedShows: filteredShows });
+      }
+    }
+  </script>
+</tvshow-list>

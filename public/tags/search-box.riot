@@ -1,0 +1,32 @@
+<!-- Dans public/tags/search-box.riot -->
+<search-box>
+  <div class="search-controls">
+    <input id="searchInput" type="text" placeholder="Rechercher..." onkeyup={handleKeyUp}>
+    <button onclick={search}>Rechercher</button>
+  </div>
+
+  <script>
+    export default {
+      onMounted() {
+        window.addEventListener('reset-filters', () => {
+          this.root.querySelector('#searchInput').value = '';
+        });
+      },
+      search() {
+        const query = this.root.querySelector('#searchInput').value;
+        if (!query) {
+          window.dispatchEvent(new CustomEvent('shows-updated', { detail: { reloadAll: true } }));
+          return;
+        }
+        fetch(`http://localhost/SAE44_2025/api/tvshows/search/${query}`)
+          .then(res => res.json())
+          .then(data => {
+            window.dispatchEvent(new CustomEvent('shows-updated', { detail: { shows: data } }));
+          });
+      },
+      handleKeyUp(e) {
+        if (e.key === 'Enter') this.search();
+      }
+    }
+  </script>
+</search-box>

@@ -95,7 +95,7 @@ function getTvShowById($id, $baseUrl) {
  */
 function getSeasonsForShow($id) {
     $db = get_db_connection();
-    $stmt = $db->prepare('SELECT * FROM season WHERE tvShowId = ? ORDER BY number');
+    $stmt = $db->prepare('SELECT * FROM season WHERE tvShowId = ? ORDER BY seasonNumber ASC');
     $stmt->execute([$id]);
     return $stmt->fetchAll();
 }

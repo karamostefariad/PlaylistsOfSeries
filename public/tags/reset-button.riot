@@ -1,0 +1,15 @@
+<!-- Dans public/tags/reset-button.riot -->
+<reset-button>
+  <div class="reset-controls">
+    <button onclick={resetAll}>Réinitialiser les filtres</button>
+  </div>
+
+  <script>
+    export default {
+      resetAll() {
+        // On envoie un signal "reset-filters" à toute l'application
+        window.dispatchEvent(new CustomEvent('reset-filters'));
+      }
+    }
+  </script>
+</reset-button>

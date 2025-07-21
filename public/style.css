@@ -1,9 +1,150 @@
-body { font-family: sans-serif; background-color: #f4f7f9; }
-app-container { display: block; max-width: 1200px; margin: 20px auto; }
-.search-controls { text-align: center; margin-bottom: 20px; }
-.search-controls input { padding: 8px; font-size: 1em; width: 300px; }
-.search-controls button { padding: 8px 15px; font-size: 1em; }
-.series-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-.tv-card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
-.tv-card img { width: 100%; border-top-left-radius: 8px; border-top-right-radius: 8px; }
-.tv-card h3 { font-size: 1em; padding: 10px; margin: 0; }
+/* Dans public/style.css */
+
+/* --- Styles Globaux --- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f7f9;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+}
+
+/* --- Composants de Contrôle (Recherche, Filtres) --- */
+.search-controls, .reset-controls {
+    text-align: center;
+    margin-bottom: 15px;
+}
+.search-controls input, .search-controls select {
+    padding: 10px;
+    font-size: 1em;
+    width: 300px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin: 5px;
+}
+.search-controls button {
+    padding: 10px 15px;
+    font-size: 1em;
+    border: none;
+    background-color: #3498db;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.reset-controls button {
+    background-color: #e74c3c;
+    border: none;
+    color: white;
+    padding: 10px 15px;
+    font-size: 1em;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* --- Grille des Séries (Vue Liste) --- */
+.series-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 25px;
+}
+.tv-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.tv-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+.tv-card img {
+    width: 100%;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+.tv-card h3 {
+    font-size: 1.1em;
+    padding: 15px 10px;
+    margin: 0;
+    color: #2c3e50;
+}
+
+/* --- Vue Détaillée --- */
+.detail-view {
+    background-color: white;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.detail-view .back-button {
+    padding: 10px 15px;
+    font-size: 1em;
+    cursor: pointer;
+    margin-bottom: 20px;
+    background: #eee;
+    border: none;
+    border-radius: 5px;
+}
+.detail-view h1 {
+    margin-top: 0;
+}
+
+/* --- Liste des Saisons (Interactive) --- */
+.season-header {
+    background-color: #2c3e50;
+    color: white;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.season-header:hover {
+    background-color: #34495e;
+}
+.season-header.active {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.episodes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease-in-out;
+}
+.episodes-list.visible {
+    max-height: 2000px; /* Hauteur suffisante pour contenir les épisodes */
+    padding: 15px;
+    border: 1px solid #eee;
+    border-top: none;
+}
+.episodes-list li {
+    background-color: #f9f9f9;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+}
+.episodes-list p {
+    margin: 5px 0 0 0;
+    font-size: 0.9em;
+    color: #555;
+}
+
+/* --- Utilitaires (Spinner) --- */
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 50px auto;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
