@@ -7,15 +7,26 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <search-box></search-box>
-    <genre-filter></genre-filter>
-    <reset-button></reset-button>
-    <tvshow-list></tvshow-list>
+    <div class="main-layout">
+        <div class="series-panel">
+            <search-box></search-box>
+            <genre-filter></genre-filter>
+            <reset-button></reset-button>
+            <tvshow-list></tvshow-list>
+        </div>
+        <div class="playlist-panel">
+            <playlist-manager></playlist-manager>
+        </div>
+    </div>
+
+    <playlist-viewer></playlist-viewer>
 
     <script type="riot" src="tags/search-box.riot"></script>
     <script type="riot" src="tags/genre-filter.riot"></script>
     <script type="riot" src="tags/reset-button.riot"></script>
     <script type="riot" src="tags/tvshow-list.riot"></script>
+    <script type="riot" src="tags/playlist-manager.riot"></script>
+    <script type="riot" src="tags/playlist-viewer.riot"></script>
 
     <script src="app.js"></script>
 </body>

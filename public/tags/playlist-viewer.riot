@@ -1,0 +1,49 @@
+<!-- Dans public/tags/playlist-viewer.riot -->
+<playlist-viewer>
+  <!-- La modale n'est visible que si state.visible est vrai -->
+  <div class="modal-overlay" if={state.visible} onclick={close}>
+    <div class="modal-content" onclick={(e) => e.stopPropagation()}>
+      <button class="close-button" onclick={close}>×</button>
+      
+      <!-- On affiche le nom de la playlist chargée -->
+      <h2 if={state.playlist}>{state.playlist.name}</h2>
+      
+      <ul class="modal-series-list">
+        <li each={serie in state.playlist.items}>
+          <!-- Chaque série est cliquable -->
+          <a href="#" onclick={(e) => viewSeries(e, serie)}>{serie.name}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    export default {
+      state: {
+        visible: false,
+        playlist: null // La playlist à afficher
+      },
+      onMounted() {
+        // Ce composant écoute un signal pour s'ouvrir
+        window.addEventListener('open-playlist-viewer', e => {
+          this.update({
+            visible: true,
+            playlist: e.detail
+          });
+        });
+      },
+      // Méthode pour fermer la modale
+      close() {
+        this.update({ visible: false, playlist: null });
+      },
+      // Méthode pour voir les détails d'une série
+      viewSeries(e, serie) {
+        e.preventDefault(); // Empêche le lien de remonter la page
+        // On envoie un signal à tvshow-list pour qu'il affiche les détails
+        window.dispatchEvent(new CustomEvent('show-series-details', { detail: serie }));
+        // Et on se ferme
+        this.close();
+      }
+    }
+  </script>
+</playlist-viewer>

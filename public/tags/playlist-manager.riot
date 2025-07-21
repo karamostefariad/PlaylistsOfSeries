@@ -1,0 +1,163 @@
+<!-- Dans public/tags/playlist-manager.riot -->
+<playlist-manager>
+  <div class="playlist-container">
+    <div class="playlist-editor">
+      <h2>{ state.editingPlaylistIndex === null ? 'Nouvelle Playlist' : 'Modification de Playlist' }</h2>
+      <input id="playlistName" type="text" placeholder="Nom de la playlist...">
+      <ul class="current-playlist">
+        <li each={ (item, index) in state.currentPlaylist }>
+          {item.name} <button class="remove-item" onclick={() => removeFromCurrent(index)}>×</button>
+        </li>
+      </ul>
+      <p if={!state.currentPlaylist.length}>Ajoutez des séries depuis la liste principale.</p>
+      <div class="playlist-actions">
+        <button onclick={saveCurrentPlaylist} disabled={!state.currentPlaylist.length}>
+          { state.editingPlaylistIndex === null ? 'Enregistrer' : 'Mettre à jour' }
+        </button>
+        <button onclick={generateRandom}>Générer Aléatoire</button>
+      </div>
+    </div>
+
+    <div class="saved-playlists">
+      <h2>Playlists Sauvegardées</h2>
+      <ul class="saved-list">
+        <li each={ (playlist, index) in state.savedPlaylists }>
+          <div class="saved-playlist-header">
+            <div class="playlist-name { state.expandedPlaylistIndex === index ? 'expanded' : '' }" onclick={() => togglePlaylistExpansion(index)} title="Cliquer pour voir le contenu">
+              <span if={state.editingNameIndex !== index} onclick={(e) => startEditingName(e, index, playlist.name)}>{playlist.name}</span>
+              <div if={state.editingNameIndex === index} class="edit-name-form">
+                <input id="editNameInput" type="text" value={playlist.name}>
+                <button onclick={() => saveName(index)}>Ok</button>
+                <button onclick={cancelEditingName}>X</button>
+              </div>
+            </div>
+            <div class="saved-actions">
+              <button onclick={() => openPlaylist(playlist)}>Ouvrir</button>
+              <button onclick={() => editPlaylist(index)}>Modifier</button>
+              <button onclick={() => duplicatePlaylist(playlist)}>Dupliquer</button>
+              <button class="delete-button" onclick={() => deletePlaylist(index)}>Supprimer</button>
+            </div>
+          </div>
+          <ul class="saved-playlist-items { state.expandedPlaylistIndex === index ? 'visible' : '' }">
+            <li each={ item in playlist.items }>{item.name}</li>
+          </ul>
+        </li>
+      </ul>
+      <p if={!state.savedPlaylists.length}>Aucune playlist enregistrée.</p>
+    </div>
+  </div>
+
+  <script>
+    export default {
+      state: {
+        currentPlaylist: [],
+        savedPlaylists: [],
+        editingPlaylistIndex: null,
+        editingNameIndex: null,
+        expandedPlaylistIndex: null
+      },
+      onMounted() {
+        this.loadPlaylistsFromStorage();
+        window.addEventListener('add-to-playlist', e => {
+          const serieToAdd = e.detail;
+
+          // NOUVEAUTÉ : On vérifie si la série est déjà dans la playlist
+          const isDuplicate = this.state.currentPlaylist.find(item => item.id === serieToAdd.id);
+
+          if (isDuplicate) {
+            alert(`La série "${serieToAdd.name}" est déjà dans la playlist en cours.`);
+            return; // On arrête l'opération
+          }
+
+          const newPlaylist = [...this.state.currentPlaylist, serieToAdd];
+          this.update({ currentPlaylist: newPlaylist });
+        });
+      },
+      removeFromCurrent(index) {
+        const newPlaylist = [...this.state.currentPlaylist];
+        newPlaylist.splice(index, 1);
+        this.update({ currentPlaylist: newPlaylist });
+      },
+      saveCurrentPlaylist() {
+        const nameInput = this.root.querySelector('#playlistName');
+        const playlistName = nameInput.value || `Playlist du ${new Date().toLocaleDateString()}`;
+        const newSavedPlaylists = [...this.state.savedPlaylists];
+        const newPlaylistData = { name: playlistName, items: this.state.currentPlaylist };
+        if (this.state.editingPlaylistIndex !== null) {
+          newSavedPlaylists[this.state.editingPlaylistIndex] = newPlaylistData;
+        } else {
+          newSavedPlaylists.push(newPlaylistData);
+        }
+        this.updateAndSave(newSavedPlaylists);
+        this.update({ currentPlaylist: [], editingPlaylistIndex: null });
+        nameInput.value = '';
+      },
+      async generateRandom() {
+        const response = await fetch('http://localhost/SAE44_2025/api/tvshows');
+        const allShows = await response.json();
+        const randomShows = [];
+        const count = Math.min(5, allShows.length);
+        while (randomShows.length < count) {
+          const randomIndex = Math.floor(Math.random() * allShows.length);
+          if (!randomShows.find(s => s.id === allShows[randomIndex].id)) {
+            randomShows.push(allShows[randomIndex]);
+          }
+        }
+        this.update({ currentPlaylist: randomShows });
+      },
+      openPlaylist(playlist) {
+        window.dispatchEvent(new CustomEvent('open-playlist-viewer', { detail: playlist }));
+      },
+      editPlaylist(index) {
+        const playlistToEdit = this.state.savedPlaylists[index];
+        this.root.querySelector('#playlistName').value = playlistToEdit.name;
+        this.update({
+          currentPlaylist: [...playlistToEdit.items],
+          editingPlaylistIndex: index
+        });
+      },
+      deletePlaylist(index) {
+        const newSavedPlaylists = [...this.state.savedPlaylists];
+        newSavedPlaylists.splice(index, 1);
+        this.updateAndSave(newSavedPlaylists);
+      },
+      duplicatePlaylist(playlistToDuplicate) {
+        const newPlaylist = { ...playlistToDuplicate, name: `${playlistToDuplicate.name} (copie)` };
+        const newSavedPlaylists = [...this.state.savedPlaylists, newPlaylist];
+        this.updateAndSave(newSavedPlaylists);
+      },
+      startEditingName(e, index) {
+        e.stopPropagation();
+        this.update({ editingNameIndex: index });
+        setTimeout(() => {
+          const input = this.root.querySelector('#editNameInput');
+          if (input) { input.focus(); input.select(); }
+        }, 0);
+      },
+      saveName(index) {
+        const newName = this.root.querySelector('#editNameInput').value;
+        if (newName) {
+          const newSavedPlaylists = [...this.state.savedPlaylists];
+          newSavedPlaylists[index].name = newName;
+          this.updateAndSave(newSavedPlaylists);
+        }
+        this.update({ editingNameIndex: null });
+      },
+      cancelEditingName() {
+        this.update({ editingNameIndex: null });
+      },
+      togglePlaylistExpansion(index) {
+        const newIndex = this.state.expandedPlaylistIndex === index ? null : index;
+        this.update({ expandedPlaylistIndex: newIndex });
+      },
+      loadPlaylistsFromStorage() {
+        const playlists = JSON.parse(localStorage.getItem('tv_playlists')) || [];
+        this.update({ savedPlaylists: playlists });
+      },
+      updateAndSave(newSavedPlaylists) {
+        localStorage.setItem('tv_playlists', JSON.stringify(newSavedPlaylists));
+        this.update({ savedPlaylists: newSavedPlaylists });
+      }
+    }
+  </script>
+</playlist-manager>

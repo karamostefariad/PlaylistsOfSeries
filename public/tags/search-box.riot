@@ -1,31 +1,21 @@
 <!-- Dans public/tags/search-box.riot -->
 <search-box>
   <div class="search-controls">
-    <input id="searchInput" type="text" placeholder="Rechercher..." onkeyup={handleKeyUp}>
-    <button onclick={search}>Rechercher</button>
+    <!-- NOUVEAUTÉ : on utilise "oninput" pour une recherche en temps réel -->
+    <input id="searchInput" type="text" placeholder="Rechercher par nom..." oninput={search}>
   </div>
 
   <script>
     export default {
       onMounted() {
+        // On écoute le signal de reset pour vider le champ
         window.addEventListener('reset-filters', () => {
           this.root.querySelector('#searchInput').value = '';
         });
       },
-      search() {
-        const query = this.root.querySelector('#searchInput').value;
-        if (!query) {
-          window.dispatchEvent(new CustomEvent('shows-updated', { detail: { reloadAll: true } }));
-          return;
-        }
-        fetch(`http://localhost/SAE44_2025/api/tvshows/search/${query}`)
-          .then(res => res.json())
-          .then(data => {
-            window.dispatchEvent(new CustomEvent('shows-updated', { detail: { shows: data } }));
-          });
-      },
-      handleKeyUp(e) {
-        if (e.key === 'Enter') this.search();
+      search(e) {
+        // On envoie un signal "search-updated" à chaque fois que le texte change
+        window.dispatchEvent(new CustomEvent('search-updated', { detail: e.target.value }));
       }
     }
   </script>
